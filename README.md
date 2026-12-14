@@ -52,7 +52,7 @@ This repository will expand on four practical applications introduced in the art
 
 Start with [Version-Controlled Policy Management](examples/version-controlled-policy) to see how a governance policy can be managed as a traceable, reviewable artifact using commits and pull requests.
 
-[Machine-Readable Control](examples/machine-readable-control) — **In Progress** — extends the demonstration by representing an individual governance control in a structured format.
+[Machine-Readable Control](examples/machine-readable-control) extends the demonstration by representing an individual governance control in a structured format, then validating it, generating verifiable evidence and classifying the assurance action. To see it work end to end on your own machine, follow the [three-week MFA demo](examples/machine-readable-control/DEMO.md).
 
 ## What's Coming
 

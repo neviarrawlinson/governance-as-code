@@ -1,5 +1,16 @@
 # Machine-Readable Control
 
+## Try the Demo
+
+Run the whole story locally in one command, with no GitHub account needed:
+
+```text
+python -m pip install -r requirements.txt
+python -m demo
+```
+
+It shows a week where `USR-004` fails MFA and is escalated, the next week where it recovers, and a third week where edited evidence is caught. See [DEMO.md](DEMO.md) for a guided walkthrough.
+
 ## Overview
 
 This example is the second stage of the Governance as Code demonstration. The previous example showed how governance artifacts can be version-controlled and reviewed through an engineering workflow. This stage extends that concept by representing an individual governance control in a structured, machine-readable format.
