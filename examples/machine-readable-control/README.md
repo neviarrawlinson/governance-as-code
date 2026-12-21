@@ -11,6 +11,8 @@ python -m demo
 
 It shows a week where `USR-004` fails MFA and is escalated, the next week where it recovers, and a third week where edited evidence is caught. See [DEMO.md](DEMO.md) for a guided walkthrough.
 
+To run the same pipeline on your own account list, follow the [starter kit](KIT.md). It covers this MFA control and a second control, `ACP-001-04` periodic access reviews.
+
 ## Overview
 
 This example is the second stage of the Governance as Code demonstration. The previous example showed how governance artifacts can be version-controlled and reviewed through an engineering workflow. This stage extends that concept by representing an individual governance control in a structured, machine-readable format.
