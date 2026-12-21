@@ -67,6 +67,10 @@ This repository will continue to develop practical Governance as Code examples, 
 * Governance templates
 * Reference architectures
 
+## License
+
+The code and examples in this repository are free to use under the [MIT License](LICENSE). All sample data is synthetic.
+
 ## About the Author
 
 **Neviar Rawlinson**
