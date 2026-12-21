@@ -1,0 +1,5 @@
+Id,User principal name,User display name,Is admin,Is MFA registered,Is MFA capable
+a1,gwen.globaladmin@example.test,Gwen,True,True,True
+a2,hank.user@example.test,Hank,False,False,False
+a3,ivy.secadmin@example.test,Ivy,True,False,False
+a4,jo.user@example.test,Jo,False,True,True

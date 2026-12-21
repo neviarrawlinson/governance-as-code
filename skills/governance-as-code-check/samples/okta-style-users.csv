@@ -1,0 +1,8 @@
+Okta ID,Username,Status,Groups,MFA Factors Enrolled
+00u1a,amara.admin@example.test,ACTIVE,Everyone;Super Admins,okta_verify;webauthn
+00u1b,ben.remote@example.test,ACTIVE,Everyone;VPN Users,okta_verify
+00u1c,cara.finance@example.test,ACTIVE,Everyone;Finance Systems,
+00u1d,dev.helpdesk@example.test,ACTIVE,Everyone;Helpdesk Admins,
+00u1e,eli.sales@example.test,ACTIVE,Everyone;Sales,
+00u1f,fay.oldadmin@example.test,DEPROVISIONED,Everyone;Super Admins,
+00u1g,svc.backup@example.test,ACTIVE,Everyone;Service Accounts;Super Admins,
