@@ -101,6 +101,21 @@ class EvidencePackTests(unittest.TestCase):
         self.assertIn("SVC-001", report)
         self.assertNotIn("<script", report)
 
+    def test_report_only_claims_synthetic_data_when_it_is(self):
+        directory = self._run()
+        build_pack(directory, packed_at=PACKED_AT)
+        report = (directory / REPORT_NAME).read_text(encoding="utf-8")
+        self.assertIn("built on synthetic data", report)
+
+        for evidence_path in (directory / "evidence").glob("*.json"):
+            record = json.loads(evidence_path.read_text(encoding="utf-8"))
+            record["metadata"]["data_classification"] = "confidential"
+            evidence_path.write_text(json.dumps(record), encoding="utf-8")
+        build_pack(directory, packed_at=PACKED_AT)
+        report = (directory / REPORT_NAME).read_text(encoding="utf-8")
+        self.assertNotIn("built on synthetic data", report)
+        self.assertIn("classified as confidential", report)
+
     def test_manifests_chain_to_the_previous_pack(self):
         first = self._run("first")
         first_pack = build_pack(first, packed_at=PACKED_AT)

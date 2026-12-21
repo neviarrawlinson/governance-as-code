@@ -229,6 +229,16 @@ def _cell(value: Any) -> str:
     return html.escape("" if value is None else str(value))
 
 
+def _data_note(record: dict[str, Any]) -> str:
+    classification = (record.get("metadata") or {}).get("data_classification")
+    if classification == "synthetic":
+        return "Educational example built on synthetic data."
+    return (
+        "Built from data classified as "
+        f"{_cell(classification or 'unknown')}. Handle this pack to match."
+    )
+
+
 def _render_report(
     rows: list[dict[str, Any]],
     expiring: list[ExpiringException],
@@ -356,8 +366,8 @@ def _render_report(
     parts.append(
         '<p class="note">Every file in this folder, including this page, is listed '
         f"with its SHA-256 in <code>{MANIFEST_NAME}</code>. To check the pack, run "
-        "<code>python -m evidence.verify_pack &lt;folder&gt;</code>. Educational "
-        "example built on synthetic data.</p>"
+        "<code>python -m evidence.verify_pack &lt;folder&gt;</code>. "
+        f"{_data_note(first_record)}</p>"
     )
     parts.append("</body></html>")
     return "\n".join(parts) + "\n"
