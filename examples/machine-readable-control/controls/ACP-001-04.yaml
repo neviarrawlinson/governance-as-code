@@ -1,0 +1,51 @@
+control:
+  id: ACP-001-04
+  title: Periodic Access Reviews
+  version: "1.0"
+  status: approved
+
+  source:
+    policy: Access Control Policy
+    policy_version: "1.1"
+    section: "ACP-001-04: Periodic Access Reviews"
+
+  ownership:
+    policy_owner: Information Security
+    governance_owner: GRC
+
+  requirement:
+    statement: >
+      User access must be reviewed periodically to identify inappropriate,
+      unnecessary, or outdated permissions. Reviews are quarterly.
+    scope:
+      - active_accounts
+    review_frequency_days: 90
+
+  risk:
+    objective: >
+      Find and remove access that is no longer needed before it can be misused.
+    risk_statement: >
+      Access that is never reviewed can outlast the role or business need it
+      was granted for, which widens the impact of a compromised account.
+
+  validation:
+    method: access_review
+    engine_check: access_review_current
+    frequency: continuous
+    automation_status: implemented_demo
+
+  evidence:
+    required:
+      - completed_access_review_records
+      - account_inventory
+      - approved_exception_records
+
+  exceptions:
+    allowed: true
+    requirements:
+      - documented_business_or_technical_justification
+      - documented_risk_review
+      - governance_and_security_approval
+      - expiration_or_review_date
+
+  mappings: []

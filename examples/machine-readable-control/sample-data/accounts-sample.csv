@@ -1,0 +1,8 @@
+account_id,username,active,privileged,remote_access,sensitive_or_regulated_system_access,mfa_enabled,last_access_review_date,exception_control_id,exception_id,exception_status,exception_risk_review_completed,exception_security_approval,exception_governance_approval,exception_expiration_date
+USR-001,admin@example.test,yes,yes,no,no,yes,2026-12-01,,,,,,,
+USR-002,remote.user@example.test,yes,no,yes,no,yes,2026-11-20,,,,,,,
+USR-003,finance.user@example.test,yes,no,no,yes,yes,2026-08-14,,,,,,,
+SVC-001,service.account@example.test,yes,yes,no,no,no,2026-10-30,ACP-001-03,EXC-001,approved,yes,yes,yes,2027-03-31
+USR-004,legacy.admin@example.test,yes,yes,no,no,yes,,ACP-001-04,EXC-004,approved,yes,yes,yes,2027-01-31
+USR-005,contractor@example.test,yes,no,yes,no,no,2026-12-10,,,,,,,
+USR-006,former.employee@example.test,no,no,no,no,no,2026-05-02,,,,,,,

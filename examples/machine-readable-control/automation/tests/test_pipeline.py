@@ -344,6 +344,7 @@ class WorkflowConfigurationTests(unittest.TestCase):
                 "examples/machine-readable-control/events/**",
                 "examples/machine-readable-control/integrations/**",
                 "examples/machine-readable-control/sample-data/**",
+                "examples/machine-readable-control/kit/**",
                 ".github/workflows/governance-assurance.yml",
             ],
             triggers["push"]["paths"],

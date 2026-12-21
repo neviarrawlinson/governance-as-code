@@ -41,6 +41,8 @@ def build_evidence_record(
     integrity: dict[str, str],
     repository_commit: str | None = None,
     data_classification: str = "synthetic",
+    validator_id: str = VALIDATOR_ID,
+    provenance: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     if (
         validation_result.account_id != account["account_id"]
@@ -70,7 +72,7 @@ def build_evidence_record(
         "evaluation": {
             "evaluation_date": evaluation_date.isoformat(),
             "validation_method": control["validation"]["method"],
-            "validator_id": VALIDATOR_ID,
+            "validator_id": validator_id,
         },
         "subject": {
             "type": "identity_account",
@@ -81,7 +83,7 @@ def build_evidence_record(
             "outcome": validation_result.outcome,
             "reason": validation_result.reason,
         },
-        "provenance": dict(PROVENANCE),
+        "provenance": dict(PROVENANCE if provenance is None else provenance),
         "integrity": dict(integrity),
     }
 
@@ -111,6 +113,8 @@ def generate_evidence_records(
     generated_at: datetime,
     integrity: dict[str, str],
     repository_commit: str | None = None,
+    validator_id: str = VALIDATOR_ID,
+    provenance: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     accounts = environment["accounts"]
     account_ids = [account["account_id"] for account in accounts]
@@ -146,6 +150,8 @@ def generate_evidence_records(
                 integrity,
                 repository_commit,
                 data_classification=data_classification,
+                validator_id=validator_id,
+                provenance=provenance,
             )
         )
 

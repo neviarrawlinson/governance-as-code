@@ -31,13 +31,13 @@ from automation.state import (
     previous_outcomes,
     write_trusted_state,
 )
+from validation.registry import engine_for
 from validation.validator import (
     APPROVED_EXCEPTION,
     FAIL,
     NOT_APPLICABLE,
     PASS,
     ValidationResult,
-    evaluate_environment,
 )
 
 
@@ -61,6 +61,9 @@ class PreparedPipelineRun:
     evidence_records: list[dict[str, Any]]
     evidence_paths: list[Path]
     output_directory: Path
+    control_path: Path | None = None
+    environment_path: Path | None = None
+    validator_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -92,24 +95,39 @@ def _evaluation_date(explicit_date: date | None, generated_at: datetime) -> date
     return generated_at.astimezone(timezone.utc).date()
 
 
+def _provenance_path(path: Path) -> str:
+    """Repository files keep their repository path. Outside files keep only a name."""
+    try:
+        return Path(path).resolve().relative_to(REPOSITORY_ROOT.resolve()).as_posix()
+    except ValueError:
+        return f"outside-repository/{Path(path).name}"
+
+
 def prepare_pipeline(
     evaluation_date: date,
     output_directory: Path = DEFAULT_OUTPUT_DIRECTORY,
     generated_at: datetime | None = None,
+    control_path: Path | None = None,
+    environment_path: Path | None = None,
 ) -> PreparedPipelineRun:
+    """Validate, write evidence and checksums. Paths default to the module settings."""
     generated_at = generated_at or _utc_now()
-    control_bytes = CONTROL_PATH.read_bytes()
-    environment_bytes = ENVIRONMENT_PATH.read_bytes()
-    validator_bytes = VALIDATOR_PATH.read_bytes()
+    control_path = Path(control_path or CONTROL_PATH)
+    environment_path = Path(environment_path or ENVIRONMENT_PATH)
+    control_bytes = control_path.read_bytes()
+    control = yaml.safe_load(control_bytes)
+    engine = engine_for(control)
+    validator_path = VALIDATOR_PATH if engine.check == "mfa_enabled" else engine.validator_path
+    environment_bytes = environment_path.read_bytes()
+    validator_bytes = validator_path.read_bytes()
     integrity = build_source_integrity_from_bytes(
         control_bytes, environment_bytes, validator_bytes
     )
-    control = yaml.safe_load(control_bytes)
     environment = json.loads(environment_bytes)
-    validation_results = evaluate_environment(control, environment, evaluation_date)
+    validation_results = engine.evaluate(control, environment, evaluation_date)
 
     if integrity != build_source_integrity(
-        CONTROL_PATH, ENVIRONMENT_PATH, VALIDATOR_PATH
+        control_path, environment_path, validator_path
     ):
         raise RuntimeError("Referenced source files changed during pipeline preparation")
 
@@ -121,6 +139,12 @@ def prepare_pipeline(
         generated_at,
         integrity,
         get_repository_commit(REPOSITORY_ROOT),
+        validator_id=engine.validator_id,
+        provenance={
+            "control_definition": _provenance_path(control_path),
+            "environment_data": _provenance_path(environment_path),
+            "validator_implementation": _provenance_path(validator_path),
+        },
     )
     evidence_directory = output_directory / "evidence"
     evidence_paths = write_evidence_records(evidence_records, evidence_directory)
@@ -132,6 +156,9 @@ def prepare_pipeline(
         evidence_records=evidence_records,
         evidence_paths=evidence_paths,
         output_directory=output_directory,
+        control_path=control_path,
+        environment_path=environment_path,
+        validator_path=validator_path,
     )
 
 
@@ -234,9 +261,9 @@ def complete_pipeline(
         verification = verify_evidence(
             evidence_path,
             evidence_path.with_suffix(".json.sha256"),
-            CONTROL_PATH,
-            ENVIRONMENT_PATH,
-            VALIDATOR_PATH,
+            prepared.control_path or CONTROL_PATH,
+            prepared.environment_path or ENVIRONMENT_PATH,
+            prepared.validator_path or VALIDATOR_PATH,
         )
         integrity_results.append(verification)
         decisions.append(
