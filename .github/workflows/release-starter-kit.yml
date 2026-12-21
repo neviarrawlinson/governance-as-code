@@ -1,0 +1,106 @@
+name: Release starter kit
+
+# Pushing a tag such as kit-v0.1.0 builds the starter kit zip, tests it from a
+# clean folder, and attaches it to a GitHub release. A manual run builds and
+# tests the zip and keeps it as a workflow artifact without releasing anything.
+
+on:
+  push:
+    tags:
+      - "kit-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, for example 0.1.0 (nothing is released)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        working-directory: examples/machine-readable-control
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Work out the version
+        id: version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            version="${REF_NAME#kit-v}"
+          else
+            version="$INPUT_VERSION"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version must look like 1.2.3, got: $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: python -m pip install -r requirements.txt
+
+      - name: Run the kit tests
+        run: python -m unittest discover -s kit/tests -v
+
+      - name: Build the zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python -m kit.bundle --version "$VERSION" --output-directory "$RUNNER_TEMP/dist"
+
+      - name: Test the zip from a clean folder
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        working-directory: ${{ runner.temp }}
+        run: |
+          folder="governance-as-code-starter-kit-$VERSION"
+          (cd dist && sha256sum -c "$folder.zip.sha256")
+          mkdir clean && cd clean && unzip -q "../dist/$folder.zip" && cd "$folder"
+          sha256sum -c SHA256SUMS
+          for control in ACP-001-03 ACP-001-04; do
+            python -m kit run --accounts sample-data/accounts-sample.csv \
+              --control "controls/$control.yaml" --output-directory "runs/$control" \
+              --evaluation-date 2027-01-04 --classification synthetic
+            python -m evidence.verify_pack "runs/$control"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starter-kit-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/dist
+          retention-days: 30
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: starter-kit-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Attach the zip to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Governance as Code starter kit $VERSION" \
+            --notes "Free, MIT-licensed starter kit. Unzip it and follow README.md. Check the download with the .sha256 file. Educational example; sample data is synthetic."
