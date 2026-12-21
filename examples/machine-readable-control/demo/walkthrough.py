@@ -6,9 +6,14 @@ the validator or the sample data, and it never contacts GitHub. Scenes:
 1. A failing week, using the preserved failure fixture, with no prior history.
 2. The following week, using the remediated dataset, compared to scene 1.
 3. A tampered evidence record, which must stop trust in the run.
+
+Each week is also sealed as an evidence pack (CSV, HTML report, SHA-256
+manifest linked to the week before). A last scene edits a sealed week 1
+spreadsheet to show that the pack check catches changes made after the fact.
 """
 
 import json
+import shutil
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -16,6 +21,13 @@ from pathlib import Path
 
 from automation import pipeline
 from automation.pipeline import PipelineRun, complete_pipeline, prepare_pipeline
+from evidence.pack import (
+    CSV_NAME,
+    EvidencePack,
+    PackVerification,
+    build_pack,
+    verify_pack,
+)
 from integrations.github.issues import Issue, IssueOperation, plan_event_operations
 
 
@@ -30,6 +42,8 @@ WEEK_TWO = date(2026, 10, 14)
 WEEK_THREE = date(2026, 10, 21)
 SIMULATED_ISSUE_NUMBER = 1001
 TAMPERED_SUBJECT = "SVC-001"
+ALTERED_PACK_NAME = "week-1-altered-after-sealing"
+ALTERED_SUBJECT = "USR-004"
 
 
 @dataclass(frozen=True)
@@ -39,6 +53,8 @@ class DemoResult:
     week_two_issue_plan: list[IssueOperation]
     tampered: PipelineRun
     tampered_evidence_path: Path
+    packs: dict[str, EvidencePack]
+    verifications: dict[str, PackVerification]
 
 
 class SimulatedIssueGateway:
@@ -97,6 +113,22 @@ def _tamper(evidence_paths: list[Path], subject_id: str) -> Path:
     raise ValueError(f"No evidence record found for {subject_id}")
 
 
+def _alter_sealed_csv(source: Path, destination: Path, subject_id: str) -> None:
+    """Copy a sealed pack, then quietly change one row of its spreadsheet."""
+    shutil.copytree(source, destination)
+    csv_path = destination / CSV_NAME
+    lines = csv_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if f",{subject_id}," in line:
+            lines[index] = line.replace(",FAIL,", ",PASS,", 1).replace(
+                ",ESCALATE,", ",RECORD,", 1
+            )
+            break
+    else:
+        raise ValueError(f"No CSV row found for {subject_id}")
+    csv_path.write_text("".join(lines), encoding="utf-8", newline="")
+
+
 def run_demo(output_directory: Path = DEFAULT_OUTPUT_DIRECTORY) -> DemoResult:
     output_directory = Path(output_directory)
 
@@ -139,12 +171,36 @@ def run_demo(output_directory: Path = DEFAULT_OUTPUT_DIRECTORY) -> DemoResult:
             prepared, previous_state_path=week_two.trusted_state_path
         )
 
+    packs = {}
+    previous_manifest = None
+    for name, run, evaluation_date in (
+        ("week-1", week_one, WEEK_ONE),
+        ("week-2", week_two, WEEK_TWO),
+        ("week-3-tampered", tampered, WEEK_THREE),
+    ):
+        packs[name] = build_pack(
+            output_directory / name,
+            previous_manifest_path=previous_manifest,
+            packed_at=_generated_at(evaluation_date),
+        )
+        previous_manifest = packs[name].manifest_path
+
+    _alter_sealed_csv(
+        output_directory / "week-1", output_directory / ALTERED_PACK_NAME, ALTERED_SUBJECT
+    )
+    verifications = {
+        name: verify_pack(output_directory / name)
+        for name in (*packs, ALTERED_PACK_NAME)
+    }
+
     return DemoResult(
         week_one=week_one,
         week_two=week_two,
         week_two_issue_plan=issue_plan,
         tampered=tampered,
         tampered_evidence_path=tampered_path,
+        packs=packs,
+        verifications=verifications,
     )
 
 
@@ -173,6 +229,22 @@ def unexpected_results(result: DemoResult) -> list[str]:
         problems.append("Week 3 should show the edited record as MISMATCH and HALT_TRUST.")
     if result.tampered.succeeded or result.tampered.trusted_state_path is not None:
         problems.append("Week 3 should fail and save no trusted history.")
+    statuses = {name: item.status for name, item in result.verifications.items()}
+    if statuses != {
+        "week-1": "VERIFIED",
+        "week-2": "VERIFIED",
+        "week-3-tampered": "FAILED",
+        ALTERED_PACK_NAME: "FAILED",
+    }:
+        problems.append(
+            "Pack checks should pass for weeks 1 and 2 and fail for week 3 and the altered copy."
+        )
+    if result.verifications[ALTERED_PACK_NAME].changed != [CSV_NAME]:
+        problems.append("The altered pack check should name results.csv as changed.")
+    if [item.account_id for item in result.packs["week-1"].expiring_exceptions] != [
+        TAMPERED_SUBJECT
+    ]:
+        problems.append("Week 1 should warn that the SVC-001 exception expires soon.")
     return problems
 
 
@@ -189,6 +261,32 @@ def _table(run: PipelineRun) -> list[str]:
     return lines
 
 
+def _verification_note(item: PackVerification) -> str:
+    if item.status == "VERIFIED":
+        return "every file matches"
+    if item.changed:
+        return "changed after sealing: " + ", ".join(item.changed)
+    if item.evidence_mismatches:
+        return "evidence checksum mismatch: " + ", ".join(
+            Path(path).name for path in item.evidence_mismatches
+        )
+    return "; ".join(item.problems + item.missing + item.unexpected)
+
+
+def _pack_lines(result: DemoResult, name: str) -> list[str]:
+    pack = result.packs[name]
+    lines = [
+        f"  Evidence pack sealed: {pack.file_count} files, manifest "
+        f"{pack.manifest_sha256[:12]}, report {pack.report_path.name}",
+    ]
+    for item in pack.expiring_exceptions:
+        lines.append(
+            f"  Exception watch: {item.exception_id} for {item.account_id} expires "
+            f"{item.expiration_date}, {item.days_remaining} days away"
+        )
+    return lines
+
+
 def render(result: DemoResult, output_directory: Path) -> str:
     lines = [
         "Governance as Code demo: control ACP-001-03 (MFA), synthetic data only",
@@ -199,6 +297,7 @@ def render(result: DemoResult, output_directory: Path) -> str:
         "  expired on 2026-06-30, so it fails and is escalated. The run itself",
         "  still succeeds: a control failure is not a pipeline failure.",
         "  This run is saved as trusted history.",
+        *_pack_lines(result, "week-1"),
         "",
         f"Week 2 ({WEEK_TWO.isoformat()}): MFA enabled for USR-004, compared to week 1",
         *_table(result.week_two),
@@ -212,6 +311,7 @@ def render(result: DemoResult, output_directory: Path) -> str:
             )
     else:
         lines.append("    none")
+    lines.extend(_pack_lines(result, "week-2"))
     lines.extend(
         [
             "",
@@ -223,6 +323,15 @@ def render(result: DemoResult, output_directory: Path) -> str:
             "  The hash check catches the edit, so the action is HALT_TRUST. The run",
             "  fails and no new trusted history is saved. Good news you can't verify",
             "  isn't trusted.",
+            *_pack_lines(result, "week-3-tampered"),
+            "",
+            "After the fact: someone edits a sealed spreadsheet",
+            f"  A copy of the week 1 pack had its {CSV_NAME} changed so {ALTERED_SUBJECT}",
+            "  reads PASS. Checking every pack against its manifest:",
+            *[
+                f"  {name:<30}{item.status:<10}{_verification_note(item)}"
+                for name, item in result.verifications.items()
+            ],
             "",
             f"Run result: week 1 {'succeeded' if result.week_one.succeeded else 'failed'}, "
             f"week 2 {'succeeded' if result.week_two.succeeded else 'failed'}, "

@@ -94,6 +94,17 @@ Integrity verification reports `VERIFIED` or `MISMATCH` and identifies each mism
 
 Hashing demonstrates integrity checking, not authenticity, trustworthiness, nonrepudiation, or audit sufficiency. A Git commit identifier provides repository-state provenance but does not independently prove artifact authenticity or integrity. This example remains synthetic and educational; evidence retention and continuous assurance have not been implemented.
 
+### Evidence Packs
+
+A finished run folder can be sealed as an evidence pack for review:
+
+```text
+python -m evidence.pack_cli generated-assurance --previous-manifest <last-pack>/manifest.json
+python -m evidence.verify_pack generated-assurance
+```
+
+Sealing adds `results.csv` (one row per subject), `audit-report.html` (a self-contained summary with an exception expiry watch and the source hashes), and `manifest.json` with the SHA-256 of every file in the folder plus the hash of the previous pack's manifest. `verify_pack` needs only the pack folder and reports changed, missing, or added files and any evidence record that no longer matches its checksum. Like the per-record checksums, a pack shows that files have not changed since sealing; it does not prove who sealed them.
+
 ## Continuous Assurance Decision Model
 
 Phase 5A extends the demonstration through this progression:
