@@ -43,6 +43,12 @@ from validation.validator import (
 
 EXAMPLE_ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY_ROOT = EXAMPLE_ROOT.parents[1]
+# A downloaded starter kit has no repository around it, so its own folder is
+# the root that provenance paths are written relative to.
+STARTER_KIT_MARKER = "STARTER-KIT-VERSION"
+PROVENANCE_ROOT = (
+    EXAMPLE_ROOT if (EXAMPLE_ROOT / STARTER_KIT_MARKER).is_file() else REPOSITORY_ROOT
+)
 CONTROL_PATH = EXAMPLE_ROOT / "controls" / "ACP-001-03.yaml"
 ENVIRONMENT_PATH = EXAMPLE_ROOT / "sample-data" / "identity-environment.json"
 VALIDATOR_PATH = EXAMPLE_ROOT / "validation" / "validator.py"
@@ -98,7 +104,7 @@ def _evaluation_date(explicit_date: date | None, generated_at: datetime) -> date
 def _provenance_path(path: Path) -> str:
     """Repository files keep their repository path. Outside files keep only a name."""
     try:
-        return Path(path).resolve().relative_to(REPOSITORY_ROOT.resolve()).as_posix()
+        return Path(path).resolve().relative_to(PROVENANCE_ROOT.resolve()).as_posix()
     except ValueError:
         return f"outside-repository/{Path(path).name}"
 
@@ -138,7 +144,7 @@ def prepare_pipeline(
         evaluation_date,
         generated_at,
         integrity,
-        get_repository_commit(REPOSITORY_ROOT),
+        get_repository_commit(PROVENANCE_ROOT),
         validator_id=engine.validator_id,
         provenance={
             "control_definition": _provenance_path(control_path),
