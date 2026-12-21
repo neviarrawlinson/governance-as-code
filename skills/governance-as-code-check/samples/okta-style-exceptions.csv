@@ -1,0 +1,3 @@
+account_id,exception_id,status,risk_review_completed,security_approval,governance_approval,expiration_date
+00u1g,EXC-101,approved,true,true,true,2027-02-28
+00u1d,EXC-102,approved,true,true,false,2027-06-30

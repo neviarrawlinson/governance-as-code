@@ -1,0 +1,13 @@
+{
+  "name": "active_directory_users",
+  "source_system": "Active Directory (Get-ADUser export joined with MFA provider status)",
+  "include_rows": {"column": "Enabled", "equals_any": ["True"]},
+  "fields": {
+    "account_id": {"column": "SamAccountName"},
+    "username": {"column": "UserPrincipalName"},
+    "privileged": {"column": "AdminCount", "equals_any": ["1"]},
+    "remote_access": {"column": "MemberOf", "contains_any": ["VPN"]},
+    "sensitive_or_regulated_system_access": {"column": "MemberOf", "contains_any": ["Payroll"]},
+    "mfa_enabled": {"column": "MFA Enrolled (from MFA provider)", "boolean": true}
+  }
+}

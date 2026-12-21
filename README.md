@@ -54,6 +54,8 @@ Start with [Version-Controlled Policy Management](examples/version-controlled-po
 
 [Machine-Readable Control](examples/machine-readable-control) extends the demonstration by representing an individual governance control in a structured format, then validating it, generating verifiable evidence and classifying the assurance action. To see it work end to end on your own machine, follow the [three-week MFA demo](examples/machine-readable-control/DEMO.md).
 
+[Governance as Code check](skills/governance-as-code-check) is a Claude skill that runs the same MFA check on your own Okta, Entra ID or Active Directory export. Claude maps the columns and explains the results; the pinned validator makes every PASS or FAIL decision.
+
 ## What's Coming
 
 This repository will continue to develop practical Governance as Code examples, including:

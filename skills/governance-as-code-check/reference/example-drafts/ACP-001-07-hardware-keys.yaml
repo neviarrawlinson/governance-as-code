@@ -1,0 +1,51 @@
+control:
+  id: ACP-001-07
+  title: Phishing-Resistant Authentication for Administrators
+  version: "0.1"
+  status: draft
+
+  source:
+    policy: Access Control Policy
+    policy_version: "TBD"
+    section: "TBD: confirm with the policy owner"
+
+  ownership:
+    policy_owner: Information Security
+    governance_owner: GRC
+
+  requirement:
+    statement: >
+      All administrator accounts must authenticate with a hardware security
+      key (FIDO2 or equivalent phishing-resistant factor).
+    scope:
+      - privileged_accounts
+
+  risk:
+    objective: >
+      Reduce the risk of administrator account takeover through phishing,
+      push fatigue, or intercepted one-time codes.
+    risk_statement: >
+      Administrator accounts that rely on phishable factors can be taken
+      over even when MFA is enabled.
+
+  validation:
+    method: configuration_validation
+    frequency: TBD
+    automation_status: not_implemented
+    engine_check: hardware_key_enrolled
+
+  evidence:
+    required:
+      - authenticator_enrollment_report
+      - privileged_access_configuration
+      - approved_exception_records
+
+  exceptions:
+    allowed: true
+    requirements:
+      - documented_business_or_technical_justification
+      - documented_risk_review
+      - governance_and_security_approval
+      - expiration_or_review_date
+
+  mappings: []

@@ -1,0 +1,14 @@
+{
+  "name": "okta_user_export",
+  "source_system": "Okta (CSV export)",
+  "include_rows": {"column": "Status", "equals_any": ["ACTIVE"]},
+  "exceptions_key": "account_id",
+  "fields": {
+    "account_id": {"column": "Okta ID"},
+    "username": {"column": "Username"},
+    "privileged": {"column": "Groups", "contains_any": ["Admin"]},
+    "remote_access": {"column": "Groups", "contains_any": ["VPN"]},
+    "sensitive_or_regulated_system_access": {"column": "Groups", "contains_any": ["Finance Systems"]},
+    "mfa_enabled": {"column": "MFA Factors Enrolled", "nonblank": true}
+  }
+}

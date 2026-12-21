@@ -1,0 +1,12 @@
+{
+  "name": "entra_registration_details",
+  "source_system": "Microsoft Entra ID (user registration details CSV)",
+  "fields": {
+    "account_id": {"column": "Id"},
+    "username": {"column": "User principal name"},
+    "privileged": {"column": "Is admin", "boolean": true},
+    "remote_access": {"constant": false, "reason": "This export has no remote access data. Run a second export for VPN or remote users."},
+    "sensitive_or_regulated_system_access": {"constant": false, "reason": "This export has no application access data."},
+    "mfa_enabled": {"column": "Is MFA registered", "boolean": true}
+  }
+}

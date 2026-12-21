@@ -1,0 +1,50 @@
+control:
+  id: ACP-001-08
+  title: Multifactor Authentication for Remote Access
+  version: "0.1"
+  status: draft
+
+  source:
+    policy: Access Control Policy
+    policy_version: "TBD"
+    section: "TBD: confirm with the policy owner"
+
+  ownership:
+    policy_owner: Information Security
+    governance_owner: GRC
+
+  requirement:
+    statement: >
+      Multifactor authentication must be enabled for every account that
+      can connect remotely.
+    scope:
+      - remote_access
+
+  risk:
+    objective: >
+      Reduce the risk of unauthorized remote access from stolen passwords.
+    risk_statement: >
+      Remote access protected by a password alone can be used by anyone
+      who obtains that password.
+
+  validation:
+    method: configuration_validation
+    frequency: TBD
+    automation_status: implemented_demo
+    engine_check: mfa_enabled
+
+  evidence:
+    required:
+      - authentication_configuration
+      - remote_access_configuration
+      - approved_exception_records
+
+  exceptions:
+    allowed: true
+    requirements:
+      - documented_business_or_technical_justification
+      - documented_risk_review
+      - governance_and_security_approval
+      - expiration_or_review_date
+
+  mappings: []

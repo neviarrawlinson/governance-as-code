@@ -1,0 +1,5 @@
+SamAccountName,UserPrincipalName,Enabled,AdminCount,MemberOf,MFA Enrolled (from MFA provider)
+kmorris,kmorris@example.test,True,1,CN=Domain Admins,Yes
+lpatel,lpatel@example.test,True,0,CN=VPN-Users,No
+mchen,mchen@example.test,True,0,CN=Payroll-App,Yes
+nreed,nreed@example.test,True,1,CN=Server Operators,Unknown
