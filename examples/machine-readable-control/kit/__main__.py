@@ -58,6 +58,7 @@ def _run(args: argparse.Namespace) -> int:
             args.accounts,
             control_id,
             check=engine.check,
+            scope=control["control"]["requirement"].get("scope"),
             data_classification=args.classification,
             generated_at=generated_at.isoformat().replace("+00:00", "Z"),
         )

@@ -45,6 +45,7 @@ EXCEPTION_YES_NO = (
     "exception_security_approval",
     "exception_governance_approval",
 )
+ALL_ACTIVE_ACCOUNTS = "all_active_accounts"
 DEFAULTS = {"active": True}
 COLUMNS_BY_CHECK = {
     "mfa_enabled": (
@@ -108,16 +109,24 @@ def load_accounts_csv(
     path: Path,
     control_id: str,
     check: str | None = None,
+    scope: list[str] | None = None,
     data_classification: str = "confidential",
     environment_name: str = "imported_accounts",
     generated_at: str | None = None,
 ) -> dict[str, Any]:
-    """Read the CSV and return an environment for one control."""
+    """Read the CSV and return an environment for one control.
+
+    ``scope`` is the control's requirement scope. A control that covers every
+    active account doesn't need the columns that narrow an MFA check.
+    """
     problems: list[str] = []
     with Path(path).open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         headers = [header.strip() for header in (reader.fieldnames or [])]
-        needed = REQUIRED_COLUMNS + COLUMNS_BY_CHECK.get(check, ())
+        check_columns = COLUMNS_BY_CHECK.get(check, ())
+        if check == "mfa_enabled" and scope and ALL_ACTIVE_ACCOUNTS in scope:
+            check_columns = ("mfa_enabled",)
+        needed = REQUIRED_COLUMNS + check_columns
         missing = [column for column in needed if column not in headers]
         if missing:
             raise CsvImportError(
