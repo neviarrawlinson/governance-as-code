@@ -42,6 +42,10 @@ Requires Python 3.10+ and PyYAML (`pip install pyyaml` if the import fails).
    | sensitive_or_regulated_system_access | can reach systems with sensitive or regulated data |
    | mfa_enabled | MFA is enrolled or enforced |
 
+   The stock control covers every active account, so `mfa_enabled` decides its
+   results. The three access fields only matter for a control with a narrower
+   scope. Use `include_rows` to leave out disabled accounts.
+
 3. **Confirm the mapping with the user before running.** Show it as a short
    table: engine field, source column, rule. Call out every judgment call, such
    as which groups count as admin, what counts as MFA, and any `constant` used
@@ -112,9 +116,9 @@ Requires Python 3.10+ and PyYAML (`pip install pyyaml` if the import fails).
    requirements from the user's sentence. Set `status: draft` and
    `version: "0.1"`. Put `TBD` where you do not know the policy section or owner.
 3. Set `validation.engine_check`:
-   - `mfa_enabled` if the control is "MFA must be on" for some mix of the three
-     supported scopes (`privileged_accounts`, `remote_access`,
-     `sensitive_or_regulated_systems`).
+   - `mfa_enabled` if the control is "MFA must be on" for every active account
+     (`all_active_accounts`) or some mix of the narrower scopes
+     (`privileged_accounts`, `remote_access`, `sensitive_or_regulated_systems`).
    - Otherwise a descriptive name such as `hardware_key_enrolled`, and
      `automation_status: not_implemented`.
 4. Leave `mappings: []` unless the user asks for framework mappings. If they do,

@@ -27,6 +27,7 @@ BOOLEAN_FIELDS = ENGINE_FIELDS[2:]
 # Checks the pinned engine can actually perform.
 SUPPORTED_ENGINE_CHECKS = {"mfa_enabled"}
 SUPPORTED_SCOPES = {
+    "all_active_accounts",
     "privileged_accounts",
     "remote_access",
     "sensitive_or_regulated_systems",
