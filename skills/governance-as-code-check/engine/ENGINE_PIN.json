@@ -1,8 +1,8 @@
 {
   "source_repository": "https://github.com/neviarrawlinson/governance-as-code",
   "source_path": "examples/machine-readable-control/validation/validator.py",
-  "source_commit": "679364f1a6890f00f68d6fcc12e7882cbc9de259",
+  "source_commit": "1e533829ddf2498290512dd36f5b5bcba1336fcf",
   "license": "MIT",
-  "validator_sha256": "62e75b19a30330b5db4c817c24aa1973d37c38428d560c8087b8bcb0c9f6eb99",
+  "validator_sha256": "779f6e329e319ef46fd1a503bf02cbd8ac293b766641726fc223b7a71a7a0475",
   "note": "validator.py is copied byte for byte from the source commit. The scripts refuse to run if its hash changes."
 }

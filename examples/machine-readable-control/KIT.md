@@ -12,10 +12,10 @@ This is an educational example. Treat its results as a second opinion next to yo
 
 | Control | What it checks | Columns it needs |
 | --- | --- | --- |
-| `controls/ACP-001-03.yaml` Multifactor Authentication | MFA is on for privileged accounts, remote access, and sensitive or regulated systems | `privileged`, `remote_access`, `sensitive_or_regulated_system_access`, `mfa_enabled` |
+| `controls/ACP-001-03.yaml` Multifactor Authentication | MFA is on for every active account | `mfa_enabled` |
 | `controls/ACP-001-04.yaml` Periodic Access Reviews | Every active account had an access review in the last 90 days | `last_access_review_date` |
 
-Both come from the [Access Control Policy](https://github.com/neviarrawlinson/governance-as-code/blob/main/examples/version-controlled-policy/access-control-policy.md). To make reviews monthly, change `review_frequency_days: 90` to `30` in the YAML. The test changes with the policy, and the evidence records the hash of the YAML you used.
+Both come from the [Access Control Policy](https://github.com/neviarrawlinson/governance-as-code/blob/main/examples/version-controlled-policy/access-control-policy.md). To check MFA for some accounts only, replace `all_active_accounts` in the YAML scope with any of `privileged_accounts`, `remote_access` and `sensitive_or_regulated_systems`, and fill in the matching columns. To make reviews monthly, change `review_frequency_days: 90` to `30` in the YAML. The test changes with the policy, and the evidence records the hash of the YAML you used.
 
 ## 1. Get the template
 
@@ -112,7 +112,7 @@ python -m kit run --accounts sample-data/accounts-sample.csv --control controls/
 python -m kit run --accounts sample-data/accounts-sample.csv --control controls/ACP-001-04.yaml --output-directory runs/sample-review --evaluation-date 2027-01-04 --classification synthetic
 ```
 
-For MFA, `USR-005` fails: it has remote access and no MFA. For access reviews, `USR-003` fails because its last review was 143 days earlier, and `USR-004` has no review on record but is covered by an approved exception that expires in 27 days.
+For MFA, `USR-005` fails: it is active, has no MFA and has no approved exception. For access reviews, `USR-003` fails because its last review was 143 days earlier, and `USR-004` has no review on record but is covered by an approved exception that expires in 27 days.
 
 ## Add your own control
 

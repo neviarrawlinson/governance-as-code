@@ -79,6 +79,8 @@ class CsvImportTests(unittest.TestCase):
             load_accounts_csv(path, "ACP-001-03", check="mfa_enabled")
         with self.assertRaisesRegex(CsvImportError, "last_access_review_date"):
             load_accounts_csv(path, "ACP-001-04", check="access_review_current")
+        everyone = load_accounts_csv(path, "ACP-001-03", check="mfa_enabled", scope=["all_active_accounts"])
+        self.assertEqual(1, len(everyone["accounts"]))
 
     def test_template_round_trips(self):
         path = write_template(self.root / "template.csv")
@@ -147,7 +149,7 @@ class KitRunTests(unittest.TestCase):
 
     def test_bad_csv_stops_before_writing_anything(self):
         bad = self.root / "bad.csv"
-        bad.write_text("account_id,username,mfa_enabled\nA,a@x,yes\n", encoding="utf-8")
+        bad.write_text("account_id,username,privileged\nA,a@x,yes\n", encoding="utf-8")
         output = self.root / "out"
         completed = self.run_kit("run", "--accounts", bad, "--control", MFA, "--output-directory", output)
         self.assertEqual(2, completed.returncode)

@@ -25,7 +25,7 @@ def outcomes(path):
 
 EXPECTED_OKTA = {
     "00u1a": "PASS", "00u1b": "PASS", "00u1c": "FAIL", "00u1d": "FAIL",
-    "00u1e": "NOT_APPLICABLE", "00u1g": "APPROVED_EXCEPTION"}
+    "00u1e": "FAIL", "00u1g": "APPROVED_EXCEPTION"}
 
 with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)

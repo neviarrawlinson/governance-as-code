@@ -25,7 +25,7 @@ The objective is not to replace human-readable policies. A structured control de
 
 ## First Control Definition
 
-[`ACP-001-03.yaml`](controls/ACP-001-03.yaml) is the first machine-readable control example. It represents the human-readable [`ACP-001-03` requirement](../version-controlled-policy/access-control-policy.md#acp-001-03-multifactor-authentication) in Version 1.1 of the Access Control Policy.
+[`ACP-001-03.yaml`](controls/ACP-001-03.yaml) is the first machine-readable control example. It represents the human-readable [`ACP-001-03` requirement](../version-controlled-policy/access-control-policy.md#acp-001-03-multifactor-authentication) in Version 1.2 of the Access Control Policy.
 
 **Control Definition = What governance requires**
 
@@ -48,7 +48,7 @@ The validator reads the control's structured scope, evaluates each synthetic acc
 * `PASS` — The account is in scope and MFA is enabled.
 * `FAIL` — The account is in scope, MFA is disabled, and no valid exception applies.
 * `APPROVED_EXCEPTION` — The account is in scope and MFA is disabled, but the documented exception is approved, fully reviewed, and unexpired on the evaluation date.
-* `NOT_APPLICABLE` — The account does not meet any scope condition, so the MFA requirement does not apply.
+* `NOT_APPLICABLE` — The account is not active, or it does not meet any scope condition, so the MFA requirement does not apply.
 
 `APPROVED_EXCEPTION` is a governance outcome rather than a technical bypass. It records that designated risk, security, and governance conditions have been satisfied for a time-bound exception; it does not make MFA technically enabled.
 

@@ -125,6 +125,23 @@ class AccountEvaluationTests(unittest.TestCase):
 
         self.assertEqual(NOT_APPLICABLE, result.outcome)
 
+    def test_all_active_accounts_scope_covers_ordinary_accounts(self):
+        everyone = {"control": {"requirement": {"scope": ["all_active_accounts"]}}}
+        cases = [
+            (account(), FAIL),
+            (account(mfa_enabled=True), PASS),
+            (account(exception=valid_exception()), APPROVED_EXCEPTION),
+            (account(active=False), NOT_APPLICABLE),
+        ]
+        for subject, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(expected, evaluate_account(subject, everyone, EVALUATION_DATE).outcome)
+
+    def test_published_control_covers_ordinary_accounts(self):
+        result = evaluate_account(account(), load_control(CONTROL_PATH), EVALUATION_DATE)
+
+        self.assertEqual(FAIL, result.outcome)
+
     def test_exception_missing_risk_review_fails(self):
         result = evaluate_account(
             account(

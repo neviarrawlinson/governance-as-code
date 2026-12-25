@@ -1,12 +1,12 @@
 control:
   id: ACP-001-03
   title: Multifactor Authentication
-  version: "1.0"
+  version: "1.1"
   status: approved
 
   source:
     policy: Access Control Policy
-    policy_version: "1.1"
+    policy_version: "1.2"
     section: "ACP-001-03: Multifactor Authentication"
 
   ownership:
@@ -15,13 +15,10 @@ control:
 
   requirement:
     statement: >
-      Multifactor authentication must be enabled for privileged accounts,
-      remote access, and access to systems containing sensitive or regulated
-      information.
+      Multifactor authentication must be enabled for every active account
+      on every system.
     scope:
-      - privileged_accounts
-      - remote_access
-      - sensitive_or_regulated_systems
+      - all_active_accounts
 
   risk:
     objective: >
